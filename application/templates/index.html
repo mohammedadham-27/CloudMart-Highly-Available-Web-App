@@ -1,0 +1,156 @@
+ {% extends "base.html" %}
+
+{% block title %}CloudMart | Discover Your Next Favorite{% endblock %}
+
+{% block content %}
+
+<section class="container">
+    <div class="hero">
+        <div class="hero-content">
+            <span class="hero-tag">THE SMARTER WAY TO SHOP</span>
+
+            <h1>
+                Discover More.<br>
+                Shop <span>Smarter.</span>
+            </h1>
+
+            <p>
+                Explore quality products, discover great deals,
+                and enjoy a seamless shopping experience with CloudMart.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('products.product_list') }}" class="btn btn-primary">
+                    Explore Products →
+                </a>
+
+                {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-light">
+                        Create Account
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('orders.my_orders') }}" class="btn btn-light">
+                        My Orders
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Shop by Category</h2>
+            <p>Explore our collection by category.</p>
+        </div>
+
+        <a href="{{ url_for('products.product_list') }}" class="section-link">
+            View All →
+        </a>
+    </div>
+
+    <div class="category-grid">
+        {% for category in categories %}
+            <a
+                href="{{ url_for('products.product_list', category=category) }}"
+                class="category-card"
+            >
+                <span class="category-icon">✦</span>
+                <h3>{{ category }}</h3>
+                <span>Explore Collection →</span>
+            </a>
+        {% else %}
+            <div class="panel">
+                <p>Our categories will appear here soon.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+</section>
+
+<section class="container section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Featured Products</h2>
+            <p>Discover some of our latest products.</p>
+        </div>
+
+        <a href="{{ url_for('products.product_list') }}" class="section-link">
+            View All Products →
+        </a>
+    </div>
+
+    <div class="product-grid">
+
+        {% for product in featured_products %}
+
+            <article class="product-card">
+
+                <div class="product-image">
+                    {% if product.image_url %}
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="product-placeholder">
+                            <span>CM</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="product-info">
+
+                    <span class="product-category">
+                        {{ product.category }}
+                    </span>
+
+                    <h3>{{ product.name }}</h3>
+
+                    <p class="product-description">
+                        {{ product.description[:90] }}
+                        {% if product.description|length > 90 %}...{% endif %}
+                    </p>
+
+                    <div class="product-price">
+                        ${{ "%.2f"|format(product.price) }}
+                    </div>
+
+                    <a
+                        href="{{ url_for('products.product_detail', product_id=product.id) }}"
+                        class="btn btn-primary"
+                    >
+                        View Product
+                    </a>
+
+                </div>
+            </article>
+
+        {% else %}
+
+            <div class="panel">
+                <h3>No featured products yet.</h3>
+                <p>Our collection is being prepared. Check back soon!</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<section class="container section">
+    <div class="promo-banner">
+        <div>
+            <span class="hero-tag">CLOUDMART EXPERIENCE</span>
+            <h2>Everything You Need.<br>All in One Place.</h2>
+            <p>Find your next favorite product and enjoy smarter shopping.</p>
+        </div>
+
+        <a href="{{ url_for('products.product_list') }}" class="btn btn-light">
+            Start Shopping →
+        </a>
+    </div>
+</section>
+
+{% endblock %}

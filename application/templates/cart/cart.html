@@ -1,0 +1,221 @@
+
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart | CloudMart{% endblock %}
+
+{% block content %}
+
+<section class="cart-hero">
+    <div class="container">
+        <span class="cart-eyebrow">YOUR SHOPPING EXPERIENCE</span>
+        <h1>Your Shopping <span>Cart.</span></h1>
+        <p>Review your items and get ready for checkout.</p>
+    </div>
+</section>
+
+<section class="container cart-section">
+
+    {% if cart_items %}
+
+        <div class="cart-layout">
+
+            <div class="cart-items-column">
+
+                <div class="cart-section-heading">
+                    <div>
+                        <span class="cart-eyebrow">YOUR SELECTION</span>
+                        <h2>Cart Items</h2>
+                    </div>
+
+                    <span class="cart-items-count">
+                        {{ cart_items|length }} Items
+                    </span>
+                </div>
+
+                {% for item in cart_items %}
+
+                    <article class="cart-item-card">
+
+                        <div class="cart-item-image">
+
+                            {% if item.product.image_url %}
+                                <img
+                                    src="{{ item.product.image_url }}"
+                                    alt="{{ item.product.name }}"
+                                >
+                            {% else %}
+                                <span>CM</span>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="cart-item-details">
+
+                            <span class="cart-item-category">
+                                {{ item.product.category }}
+                            </span>
+
+                            <h3>{{ item.product.name }}</h3>
+
+                            <p class="cart-unit-price">
+                                Unit Price:
+                                ${{ "%.2f"|format(item.product.price) }}
+                            </p>
+
+                            <p class="cart-stock">
+                                {{ item.product.stock_quantity }} available in stock
+                            </p>
+
+                            <div class="cart-item-actions">
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('cart.update_cart', product_id=item.product.id) }}"
+                                    class="cart-quantity-form"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <label for="quantity-{{ item.product.id }}">
+                                        Quantity
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="quantity-{{ item.product.id }}"
+                                        name="quantity"
+                                        value="{{ item.quantity }}"
+                                        min="1"
+                                        max="{{ item.product.stock_quantity }}"
+                                        required
+                                    >
+
+                                    <button type="submit" class="cart-update-btn">
+                                        Update
+                                    </button>
+
+                                </form>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('cart.remove_from_cart', product_id=item.product.id) }}"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="cart-remove-btn"
+                                    >
+                                        Remove Item
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                        <div class="cart-item-subtotal">
+
+                            <span>ITEM SUBTOTAL</span>
+
+                            <strong>
+                                ${{ "%.2f"|format(item.subtotal) }}
+                            </strong>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+                <a
+                    href="{{ url_for('products.product_list') }}"
+                    class="cart-continue-link"
+                >
+                    ← Continue Shopping
+                </a>
+
+            </div>
+
+            <aside class="cart-summary">
+
+                <span class="cart-eyebrow">ORDER OVERVIEW</span>
+
+                <h2>Order Summary</h2>
+
+                <div class="summary-line">
+                    <span>Items</span>
+                    <strong>{{ cart_items|length }}</strong>
+                </div>
+
+                <div class="summary-line">
+                    <span>Subtotal</span>
+                    <strong>${{ "%.2f"|format(total) }}</strong>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-total">
+                    <span>Total</span>
+                    <strong>${{ "%.2f"|format(total) }}</strong>
+                </div>
+
+                <p class="summary-note">
+                    Final order details will be reviewed at checkout.
+                </p>
+
+                <a
+                    href="{{ url_for('orders.checkout') }}"
+                    class="cart-checkout-btn"
+                >
+                    Proceed to Checkout →
+                </a>
+
+                <div class="cart-secure-note">
+                    <span>✓</span>
+                    Secure checkout experience
+                </div>
+
+            </aside>
+
+        </div>
+
+    {% else %}
+
+        <div class="cart-empty-state">
+
+            <div class="cart-empty-icon">🛒</div>
+
+            <span class="cart-eyebrow">NOTHING HERE YET</span>
+
+            <h2>Your Cart is Empty</h2>
+
+            <p>
+                Looks like you haven't added anything to your cart.
+                Explore our collection and find something you love.
+            </p>
+
+            <a
+                href="{{ url_for('products.product_list') }}"
+                class="btn btn-primary"
+            >
+                Explore Products →
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

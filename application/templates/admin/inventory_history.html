@@ -1,0 +1,159 @@
+
+{% extends "base.html" %}
+
+{% block title %}Inventory History | CloudMart{% endblock %}
+
+{% block content %}
+
+<section class="inventory-hero">
+    <div class="container">
+        <span class="admin-eyebrow">CLOUDMART CONTROL CENTER</span>
+        <h1>Inventory <span>History.</span></h1>
+        <p>Track every stock movement and monitor changes across your product catalogue.</p>
+    </div>
+</section>
+
+<section class="container inventory-section">
+
+    <a href="{{ url_for('admin.manage_products') }}" class="product-form-back">
+        ← Back to Product Management
+    </a>
+
+    <div class="inventory-summary-card">
+
+        <div class="inventory-summary-icon">▤</div>
+
+        <div>
+            <span>TOTAL INVENTORY RECORDS</span>
+            <h2>{{ inventory_records|length }}</h2>
+            <p>Recorded stock movements</p>
+        </div>
+
+    </div>
+
+    <div class="inventory-history-card">
+
+        <div class="inventory-history-heading">
+            <div>
+                <span class="orders-eyebrow">STOCK ACTIVITY</span>
+                <h2>Inventory Movement Records</h2>
+                <p>A detailed history of stock quantity changes.</p>
+            </div>
+
+            <span class="inventory-record-count">
+                {{ inventory_records|length }} Records
+            </span>
+        </div>
+
+        {% if inventory_records %}
+
+            <div class="inventory-table-wrapper">
+
+                <table class="inventory-table">
+
+                    <thead>
+                        <tr>
+                            <th>RECORD</th>
+                            <th>PRODUCT</th>
+                            <th>QUANTITY CHANGE</th>
+                            <th>REASON</th>
+                            <th>DATE & TIME</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in inventory_records %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="inventory-record-id">
+                                        #{{ record.id }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong class="inventory-product-name">
+                                        {{ record.product.name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {% if record.change_quantity > 0 %}
+
+                                        <span class="inventory-change inventory-increase">
+                                            +{{ record.change_quantity }}
+                                            <small>INCREASE</small>
+                                        </span>
+
+                                    {% elif record.change_quantity < 0 %}
+
+                                        <span class="inventory-change inventory-decrease">
+                                            {{ record.change_quantity }}
+                                            <small>DECREASE</small>
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="inventory-change inventory-neutral">
+                                            0
+                                            <small>NO CHANGE</small>
+                                        </span>
+
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="inventory-reason">
+                                        {{ record.reason }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="inventory-date">
+                                        <strong>
+                                            {{ record.created_at.strftime('%b %d, %Y') }}
+                                        </strong>
+                                        <span>
+                                            {{ record.created_at.strftime('%I:%M %p') }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="inventory-empty-state">
+                <div class="inventory-empty-icon">▤</div>
+                <h3>No Inventory Movements Yet</h3>
+                <p>Stock changes will appear here whenever inventory is updated.</p>
+                <a href="{{ url_for('admin.manage_products') }}">
+                    Go to Product Management
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="inventory-information-note">
+        <span>ⓘ</span>
+        <div>
+            <strong>Inventory Tracking</strong>
+            <p>This page displays recorded stock movements. Each record shows the quantity change, its reason, and when it was recorded.</p>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

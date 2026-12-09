@@ -1,0 +1,211 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Product | CloudMart{% endblock %}
+
+{% block content %}
+
+<section class="product-form-hero">
+    <div class="container">
+        <span class="admin-eyebrow">CLOUDMART CONTROL CENTER</span>
+        <h1>Edit <span>Product.</span></h1>
+        <p>Update product information and keep your catalogue accurate.</p>
+    </div>
+</section>
+
+<section class="container product-form-section">
+
+    <a href="{{ url_for('admin.manage_products') }}" class="product-form-back">
+        ← Back to Product Management
+    </a>
+
+    <div class="product-form-layout">
+
+        <div class="product-form-main">
+
+            <form method="POST" class="admin-product-form">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="product-form-card">
+
+                    <div class="product-form-heading">
+                        <span class="product-form-heading-icon">✎</span>
+                        <div>
+                            <h2>Product Information</h2>
+                            <p>Update the details of this product.</p>
+                        </div>
+                    </div>
+
+                    <div class="product-form-fields">
+
+                        <div class="product-form-group full-width">
+                            <label for="name">Product Name <span>*</span></label>
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                value="{{ product.name }}"
+                                maxlength="150"
+                                required
+                            >
+                        </div>
+
+                        <div class="product-form-group full-width">
+                            <label for="description">Product Description <span>*</span></label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="5"
+                                required
+                            >{{ product.description }}</textarea>
+                        </div>
+
+                        <div class="product-form-group full-width">
+                            <label for="category">Category <span>*</span></label>
+                            <input
+                                type="text"
+                                id="category"
+                                name="category"
+                                value="{{ product.category }}"
+                                maxlength="80"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="product-form-card">
+
+                    <div class="product-form-heading">
+                        <span class="product-form-heading-icon pricing-icon">$</span>
+                        <div>
+                            <h2>Pricing & Product Image</h2>
+                            <p>Update the selling price and product image.</p>
+                        </div>
+                    </div>
+
+                    <div class="product-form-fields two-columns">
+
+                        <div class="product-form-group">
+                            <label for="price">Product Price <span>*</span></label>
+                            <div class="product-input-with-prefix">
+                                <span>$</span>
+                                <input
+                                    type="number"
+                                    id="price"
+                                    name="price"
+                                    value="{{ product.price }}"
+                                    min="0.01"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="product-form-group">
+                            <label>Current Stock</label>
+                            <input
+                                type="text"
+                                value="{{ product.stock_quantity }} units"
+                                disabled
+                            >
+                        </div>
+
+                        <div class="product-form-group full-width">
+                            <label for="image_url">Product Image URL <small>OPTIONAL</small></label>
+                            <input
+                                type="url"
+                                id="image_url"
+                                name="image_url"
+                                value="{{ product.image_url or '' }}"
+                                placeholder="https://example.com/product-image.jpg"
+                            >
+                            <small class="product-field-hint">
+                                Add a publicly accessible image URL or update the existing one.
+                            </small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="product-form-actions">
+
+                    <a href="{{ url_for('admin.manage_products') }}" class="product-cancel-button">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="product-submit-button">
+                        <span>✓</span>
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <aside class="product-form-sidebar">
+
+            <div class="product-preview-card">
+
+                <span class="product-preview-label">EDITING PRODUCT</span>
+
+                <div class="product-preview-icon">▦</div>
+
+                <h3>{{ product.name }}</h3>
+
+                <p>
+                    You are updating an existing product in the CloudMart catalogue.
+                    Review your changes before saving.
+                </p>
+
+                <div class="product-preview-divider"></div>
+
+                <div class="edit-product-info">
+                    <span>PRODUCT ID</span>
+                    <strong>#{{ product.id }}</strong>
+                </div>
+
+                <div class="edit-product-info">
+                    <span>CATEGORY</span>
+                    <strong>{{ product.category }}</strong>
+                </div>
+
+                <div class="edit-product-info">
+                    <span>CURRENT STOCK</span>
+                    <strong>{{ product.stock_quantity }} units</strong>
+                </div>
+
+                <a
+                    href="{{ url_for('admin.update_inventory', product_id=product.id) }}"
+                    class="edit-inventory-link"
+                >
+                    Manage Inventory →
+                </a>
+
+            </div>
+
+            <div class="product-form-tip">
+                <span>ⓘ</span>
+                <div>
+                    <strong>Inventory Notice</strong>
+                    <p>Stock quantity is managed separately through Inventory Management to keep inventory records accurate.</p>
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}

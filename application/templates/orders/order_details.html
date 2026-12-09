@@ -1,0 +1,145 @@
+
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} | CloudMart{% endblock %}
+
+{% block content %}
+
+<section class="order-details-hero">
+    <div class="container">
+        <span class="orders-eyebrow">YOUR CLOUDMART ACCOUNT</span>
+        <h1>Order <span>Details.</span></h1>
+        <p>Review your purchase information and track your order.</p>
+    </div>
+</section>
+
+<section class="container order-details-section">
+
+    <a href="{{ url_for('orders.my_orders') }}" class="order-back-link">
+        ← Back to My Orders
+    </a>
+
+    <div class="order-overview-card">
+
+        <div class="order-overview-top">
+            <div>
+                <span class="order-label">ORDER REFERENCE</span>
+                <h2>#{{ order.id }}</h2>
+            </div>
+
+            <span class="order-status status-{{ order.status|lower }}">
+                {{ order.status|upper }}
+            </span>
+        </div>
+
+        <div class="order-overview-divider"></div>
+
+        <div class="order-overview-info">
+
+            <div>
+                <span>ORDER DATE</span>
+                <strong>{{ order.created_at.strftime('%b %d, %Y') }}</strong>
+            </div>
+
+            <div>
+                <span>ORDER TIME</span>
+                <strong>{{ order.created_at.strftime('%I:%M %p') }}</strong>
+            </div>
+
+            <div>
+                <span>ORDER STATUS</span>
+                <strong>{{ order.status|capitalize }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="order-items-card">
+
+        <div class="order-section-heading">
+            <div>
+                <span class="orders-eyebrow">PURCHASE SUMMARY</span>
+                <h2>Ordered Products</h2>
+            </div>
+
+            <span class="order-items-count">
+                {{ order.items|length }} Items
+            </span>
+        </div>
+
+        {% if order.items %}
+
+            <div class="order-table-wrapper">
+
+                <table class="order-details-table">
+
+                    <thead>
+                        <tr>
+                            <th>PRODUCT</th>
+                            <th>QUANTITY</th>
+                            <th>UNIT PRICE</th>
+                            <th>SUBTOTAL</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in order.items %}
+
+                            <tr>
+                                <td>
+                                    <strong>{{ item.product.name }}</strong>
+                                </td>
+
+                                <td>{{ item.quantity }}</td>
+
+                                <td>
+                                    ${{ "%.2f"|format(item.unit_price) }}
+                                </td>
+
+                                <td class="order-item-subtotal">
+                                    ${{ "%.2f"|format(item.unit_price * item.quantity) }}
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="order-no-items">
+                No products found in this order.
+            </div>
+
+        {% endif %}
+
+        <div class="order-total-area">
+
+            <div>
+                <span>ORDER TOTAL</span>
+                <p>Final amount for this purchase</p>
+            </div>
+
+            <strong>${{ "%.2f"|format(order.total_amount) }}</strong>
+
+        </div>
+
+    </div>
+
+    <div class="order-support-note">
+        <span class="order-support-icon">✓</span>
+        <div>
+            <strong>Thank you for shopping with CloudMart!</strong>
+            <p>Your order information is available here whenever you need it.</p>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

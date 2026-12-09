@@ -1,0 +1,121 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Orders | CloudMart{% endblock %}
+
+{% block content %}
+
+<section class="orders-hero">
+    <div class="container">
+        <span class="orders-eyebrow">YOUR CLOUDMART ACCOUNT</span>
+        <h1>My <span>Orders.</span></h1>
+        <p>Welcome back, {{ current_user.username }}. Track and manage your purchases.</p>
+    </div>
+</section>
+
+<section class="container orders-section">
+
+    <div class="orders-heading">
+        <div>
+            <span class="orders-eyebrow">ORDER HISTORY</span>
+            <h2>Your Purchases</h2>
+            <p>All your orders in one place.</p>
+        </div>
+
+        <span class="orders-count">
+            {{ orders|length }} Orders
+        </span>
+    </div>
+
+    {% if orders %}
+
+        <div class="orders-grid">
+
+            {% for order in orders %}
+
+                <article class="order-card">
+
+                    <div class="order-card-top">
+
+                        <div>
+                            <span class="order-label">ORDER REFERENCE</span>
+                            <h3>#{{ order.id }}</h3>
+                        </div>
+
+                        <span class="order-status status-{{ order.status|lower }}">
+                            {{ order.status|upper }}
+                        </span>
+
+                    </div>
+
+                    <div class="order-card-divider"></div>
+
+                    <div class="order-information">
+
+                        <div>
+                            <span>ORDER DATE</span>
+                            <strong>{{ order.created_at.strftime('%b %d, %Y') }}</strong>
+                        </div>
+
+                        <div>
+                            <span>ORDER TIME</span>
+                            <strong>{{ order.created_at.strftime('%I:%M %p') }}</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="order-card-bottom">
+
+                        <div>
+                            <span>TOTAL AMOUNT</span>
+                            <strong>${{ "%.2f"|format(order.total_amount) }}</strong>
+                        </div>
+
+                        <a
+                            href="{{ url_for('orders.my_order_details', order_id=order.id) }}"
+                            class="order-details-btn"
+                        >
+                            View Details →
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="orders-empty-state">
+
+            <div class="orders-empty-icon">▤</div>
+
+            <span class="orders-eyebrow">NO ORDERS YET</span>
+
+            <h2>Your Order History is Empty</h2>
+
+            <p>
+                You haven't placed any orders yet.
+                Explore our collection and discover your next favorite product.
+            </p>
+
+            <a
+                href="{{ url_for('products.product_list') }}"
+                class="btn btn-primary"
+            >
+                Start Shopping →
+            </a>
+
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('home') }}" class="orders-back-link">
+        ← Back to Home
+    </a>
+
+</section>
+
+{% endblock %}

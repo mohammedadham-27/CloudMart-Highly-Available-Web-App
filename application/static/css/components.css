@@ -1,0 +1,102 @@
+/* =========================================
+   CUSTOMER ORDER STATUS COLORS
+========================================= */
+
+.order-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+}
+
+.order-status.status-pending {
+    background: #fff7df;
+    color: #a66a00;
+}
+
+.order-status.status-processing {
+    background: #eaf2ff;
+    color: #2563eb;
+}
+
+.order-status.status-shipped {
+    background: #f0eaff;
+    color: #7042c5;
+}
+
+.order-status.status-delivered {
+    background: #e5f8ed;
+    color: #16834a;
+}
+
+.order-status.status-cancelled {
+    background: #ffeded;
+    color: #d33434;
+}
+
+
+/* =========================================
+   CLOUDMART FLASH MESSAGES
+========================================= */
+
+.flash-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.flash-message {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+    box-shadow: 0 4px 14px rgba(20, 40, 75, 0.04);
+}
+
+.flash-success {
+    background: #ecfdf3;
+    border-color: #bbf7d0;
+    color: #167a45;
+}
+
+.flash-error {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #be123c;
+}
+
+.flash-danger {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #be123c;
+}
+
+.flash-warning {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #a16207;
+}
+
+.flash-info {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+}
+
+@media (max-width: 500px) {
+    .flash-message {
+        padding: 12px 14px;
+        font-size: 12px;
+    }
+}
+

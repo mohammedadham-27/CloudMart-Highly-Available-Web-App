@@ -1,0 +1,143 @@
+
+{% extends "base.html" %}
+
+{% block title %}Checkout | CloudMart{% endblock %}
+
+{% block content %}
+
+<section class="checkout-hero">
+    <div class="container">
+        <span class="checkout-eyebrow">ALMOST THERE</span>
+        <h1>Complete Your <span>Order.</span></h1>
+        <p>Review your order details before confirming your purchase.</p>
+    </div>
+</section>
+
+<section class="container checkout-section">
+
+    <div class="checkout-layout">
+
+        <div class="checkout-products">
+
+            <div class="checkout-heading">
+                <div>
+                    <span class="checkout-eyebrow">FINAL REVIEW</span>
+                    <h2>Order Details</h2>
+                </div>
+
+                <span class="checkout-items-count">
+                    {{ cart_items|length }} Items
+                </span>
+            </div>
+
+            {% for item in cart_items %}
+
+                <article class="checkout-item">
+
+                    <div class="checkout-item-image">
+
+                        {% if item.product.image_url %}
+                            <img
+                                src="{{ item.product.image_url }}"
+                                alt="{{ item.product.name }}"
+                            >
+                        {% else %}
+                            <span>CM</span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="checkout-item-info">
+
+                        <span class="checkout-category">
+                            {{ item.product.category }}
+                        </span>
+
+                        <h3>{{ item.product.name }}</h3>
+
+                        <p>
+                            Unit Price:
+                            ${{ "%.2f"|format(item.product.price) }}
+                        </p>
+
+                        <p>Quantity: {{ item.quantity }}</p>
+
+                    </div>
+
+                    <div class="checkout-item-price">
+
+                        <span>SUBTOTAL</span>
+
+                        <strong>
+                            ${{ "%.2f"|format(item.subtotal) }}
+                        </strong>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+            <a
+                href="{{ url_for('cart.view_cart') }}"
+                class="checkout-back-link"
+            >
+                ← Back to Shopping Cart
+            </a>
+
+        </div>
+
+        <aside class="checkout-summary">
+
+            <span class="checkout-eyebrow">ORDER OVERVIEW</span>
+
+            <h2>Payment Summary</h2>
+
+            <div class="checkout-summary-line">
+                <span>Total Items</span>
+                <strong>{{ cart_items|length }}</strong>
+            </div>
+
+            <div class="checkout-summary-line">
+                <span>Order Subtotal</span>
+                <strong>${{ "%.2f"|format(total) }}</strong>
+            </div>
+
+            <div class="checkout-summary-divider"></div>
+
+            <div class="checkout-grand-total">
+                <span>Total Amount</span>
+                <strong>${{ "%.2f"|format(total) }}</strong>
+            </div>
+
+            <p class="checkout-disclaimer">
+                Please review your items and quantities carefully.
+                Confirm your order when you are ready.
+            </p>
+
+            <form method="POST">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit" class="checkout-confirm-btn">
+                    Confirm Order →
+                </button>
+
+            </form>
+
+            <div class="checkout-security">
+                <span>✓</span>
+                Order review and confirmation
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}

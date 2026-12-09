@@ -1,0 +1,244 @@
+
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} | CloudMart Admin{% endblock %}
+
+{% block content %}
+
+<section class="admin-order-details-page">
+
+    <div class="container">
+
+        <div class="admin-order-breadcrumb">
+            <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <span>/</span>
+            <span>Order Details</span>
+        </div>
+
+        {% include "messages.html" %}
+
+        <div class="admin-order-page-header">
+
+            <div>
+                <span class="admin-order-eyebrow">ORDER MANAGEMENT</span>
+                <h1>Order Details</h1>
+                <p>Review customer information and order contents.</p>
+            </div>
+
+            <a
+                href="{{ url_for('admin.dashboard') }}"
+                class="admin-order-back-button"
+            >
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+        <div class="admin-order-summary-card">
+
+            <div class="admin-order-summary-main">
+
+                <div class="admin-order-icon">
+                    #
+                </div>
+
+                <div>
+                    <span>ORDER REFERENCE</span>
+                    <h2>Order #{{ order.id }}</h2>
+                    <p>Placed on {{ order.created_at.strftime("%B %d, %Y at %H:%M") }}</p>
+                </div>
+
+            </div>
+
+            <div class="admin-order-status-section">
+
+                <span>ORDER STATUS</span>
+
+                {% if order.status == "delivered" %}
+
+                    <span class="admin-order-status status-delivered">
+                        Delivered
+                    </span>
+
+                {% elif order.status == "shipped" %}
+
+                    <span class="admin-order-status status-shipped">
+                        Shipped
+                    </span>
+
+                {% elif order.status == "processing" %}
+
+                    <span class="admin-order-status status-processing">
+                        Processing
+                    </span>
+
+                {% elif order.status == "cancelled" %}
+
+                    <span class="admin-order-status status-cancelled">
+                        Cancelled
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-order-status status-pending">
+                        Pending
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="admin-order-information-grid">
+
+            <div class="admin-order-info-card">
+
+                <div class="admin-order-card-heading">
+                    <span class="admin-order-card-icon">U</span>
+                    <h3>Customer Information</h3>
+                </div>
+
+                <div class="admin-order-info-row">
+                    <span>Customer Name</span>
+                    <strong>{{ order.user.username }}</strong>
+                </div>
+
+                <div class="admin-order-info-row">
+                    <span>Email Address</span>
+                    <strong>{{ order.user.email }}</strong>
+                </div>
+
+                <div class="admin-order-info-row">
+                    <span>Customer ID</span>
+                    <strong>#{{ order.user.id }}</strong>
+                </div>
+
+            </div>
+
+            <div class="admin-order-info-card">
+
+                <div class="admin-order-card-heading">
+                    <span class="admin-order-card-icon">O</span>
+                    <h3>Order Information</h3>
+                </div>
+
+                <div class="admin-order-info-row">
+                    <span>Order Number</span>
+                    <strong>#{{ order.id }}</strong>
+                </div>
+
+                <div class="admin-order-info-row">
+                    <span>Order Date</span>
+                    <strong>{{ order.created_at.strftime("%b %d, %Y") }}</strong>
+                </div>
+
+                <div class="admin-order-info-row">
+                    <span>Order Time</span>
+                    <strong>{{ order.created_at.strftime("%H:%M") }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="admin-order-products-card">
+
+            <div class="admin-order-products-header">
+                <div>
+                    <span class="admin-order-eyebrow">ORDER CONTENTS</span>
+                    <h2>Ordered Products</h2>
+                </div>
+
+                <span class="admin-order-items-count">
+                    {{ order.items|length }} Items
+                </span>
+            </div>
+
+            {% if order.items %}
+
+                <div class="admin-order-table-wrapper">
+
+                    <table class="admin-order-table">
+
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in order.items %}
+
+                                <tr>
+
+                                    <td>
+                                        <div class="admin-order-product-name">
+                                            <span class="admin-order-product-icon">
+                                                P
+                                            </span>
+
+                                            <strong>
+                                                {{ item.product.name }}
+                                            </strong>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="admin-order-quantity">
+                                            {{ item.quantity }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        ${{ "%.2f"|format(item.unit_price) }}
+                                    </td>
+
+                                    <td class="admin-order-subtotal">
+                                        ${{ "%.2f"|format(item.unit_price * item.quantity) }}
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="admin-order-empty">
+                    <span>No Products</span>
+                    <p>No products were found in this order.</p>
+                </div>
+
+            {% endif %}
+
+            <div class="admin-order-total-section">
+
+                <div>
+                    <span>Order Total</span>
+                    <strong>${{ "%.2f"|format(order.total_amount) }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="admin-order-footer-note">
+            <span>✓</span>
+            Order information displayed from CloudMart database.
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

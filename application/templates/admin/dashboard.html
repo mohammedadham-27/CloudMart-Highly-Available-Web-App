@@ -1,0 +1,242 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | CloudMart{% endblock %}
+
+{% block content %}
+
+<section class="admin-hero">
+    <div class="container admin-hero-content">
+
+        <div>
+            <span class="admin-eyebrow">CLOUDMART CONTROL CENTER</span>
+            <h1>Admin <span>Dashboard.</span></h1>
+            <p>Welcome back, {{ current_user.username }}. Manage your store operations from one place.</p>
+        </div>
+
+        <div class="admin-access-badge">
+            <span class="admin-access-dot"></span>
+            ADMIN ACCESS
+        </div>
+
+    </div>
+</section>
+
+<section class="container admin-dashboard-section">
+
+    <div class="admin-section-heading">
+        <div>
+            <span class="admin-eyebrow">STORE OVERVIEW</span>
+            <h2>Business Performance</h2>
+            <p>Monitor your store activity and order operations.</p>
+        </div>
+    </div>
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-icon blue">▤</span>
+                <span class="admin-stat-label">TOTAL ORDERS</span>
+            </div>
+            <h3>{{ total_orders }}</h3>
+            <p>All registered orders</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-icon purple">▦</span>
+                <span class="admin-stat-label">TOTAL PRODUCTS</span>
+            </div>
+            <h3>{{ total_products }}</h3>
+            <p>Products in your catalogue</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-top">
+                <span class="admin-stat-icon orange">◷</span>
+                <span class="admin-stat-label">PENDING ORDERS</span>
+            </div>
+            <h3>{{ pending_orders }}</h3>
+            <p>Orders awaiting processing</p>
+        </div>
+
+    </div>
+
+    <div class="admin-quick-actions">
+
+        <a href="{{ url_for('admin.manage_products') }}" class="admin-action-link">
+            <span>▦</span>
+            <div>
+                <strong>Manage Products</strong>
+                <small>View and manage your catalogue</small>
+            </div>
+            <span class="admin-action-arrow">→</span>
+        </a>
+
+         <a href="{{ url_for('admin.inventory_history') }}" class="admin-action-link">
+            <span>▤</span>
+            <div>
+                <strong>Inventory Management</strong>
+                <small>Monitor and adjust product stock</small>
+            </div>
+            <span class="admin-action-arrow">→</span>
+        </a>
+
+    </div>
+
+    <div class="admin-orders-section">
+
+        <div class="admin-orders-heading">
+            <div>
+                <span class="admin-eyebrow">ORDER OPERATIONS</span>
+                <h2>All Orders</h2>
+                <p>Review customer purchases and manage order statuses.</p>
+            </div>
+
+            <span class="admin-orders-count">
+                {{ orders|length }} Orders
+            </span>
+        </div>
+
+        {% if orders %}
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-orders-table">
+
+                    <thead>
+                        <tr>
+                            <th>ORDER</th>
+                            <th>CUSTOMER</th>
+                            <th>AMOUNT</th>
+                            <th>STATUS</th>
+                            <th>DATE</th>
+                            <th>DETAILS</th>
+                            <th>UPDATE STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in orders %}
+
+                            <tr>
+
+                                <td>
+                                    <strong class="admin-order-id">
+                                        #{{ order.id }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <strong>{{ order.user.username }}</strong>
+                                </td>
+
+                                <td>
+                                    <strong class="admin-order-amount">
+                                        ${{ "%.2f"|format(order.total_amount) }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <span class="order-status status-{{ order.status|lower }}">
+                                        {{ order.status|upper }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="admin-order-date">
+                                        {{ order.created_at.strftime('%b %d, %Y') }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="{{ url_for('admin.order_details', order_id=order.id) }}"
+                                        class="admin-view-order"
+                                    >
+                                        View Details →
+                                    </a>
+                                </td>
+
+                                <td>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.update_order_status', order_id=order.id) }}"
+                                        class="admin-status-form"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <select name="status" required>
+
+                                            <option value="pending"
+                                                {% if order.status == "pending" %}selected{% endif %}>
+                                                Pending
+                                            </option>
+
+                                            <option value="processing"
+                                                {% if order.status == "processing" %}selected{% endif %}>
+                                                Processing
+                                            </option>
+
+                                            <option value="shipped"
+                                                {% if order.status == "shipped" %}selected{% endif %}>
+                                                Shipped
+                                            </option>
+
+                                            <option value="delivered"
+                                                {% if order.status == "delivered" %}selected{% endif %}>
+                                                Delivered
+                                            </option>
+
+                                            <option value="cancelled"
+                                                {% if order.status == "cancelled" %}selected{% endif %}>
+                                                Cancelled
+                                            </option>
+
+                                        </select>
+
+                                        <button type="submit">
+                                            Update
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="admin-empty-state">
+                <span>▤</span>
+                <h3>No Orders Yet</h3>
+                <p>Customer orders will appear here when purchases are made.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="admin-back-store">
+        ← Back to Store
+    </a>
+
+</section>
+
+{% endblock %}

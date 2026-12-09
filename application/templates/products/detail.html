@@ -1,0 +1,203 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | CloudMart{% endblock %}
+
+{% block content %}
+
+<section class="product-details-page">
+
+    <div class="container">
+
+        <div class="product-breadcrumb">
+            <a href="{{ url_for('home') }}">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('products.product_list') }}">Shop</a>
+            <span>/</span>
+            <span>{{ product.name }}</span>
+        </div>
+
+        {% include "messages.html" %}
+
+        <div class="product-details-layout">
+
+            <div class="product-visual-card">
+
+                <div class="product-image-placeholder">
+
+                    {% if product.image_url %}
+
+                        <img
+                            src="{{ product.image_url }}"
+                            alt="{{ product.name }}"
+                        >
+
+                    {% else %}
+
+                        <div class="product-placeholder-content">
+                            <span>CM</span>
+                            <p>CloudMart Product</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="product-image-caption">
+                    <span>SMART SHOPPING</span>
+                    <p>Quality products. Better experiences.</p>
+                </div>
+
+            </div>
+
+            <div class="product-information-card">
+
+                <div class="product-detail-topline">
+
+                    <span class="product-category-label">
+                        {{ product.category }}
+                    </span>
+
+                    {% if product.stock_quantity > 0 %}
+
+                        <span class="product-availability available">
+                            <span></span>
+                            In Stock
+                        </span>
+
+                    {% else %}
+
+                        <span class="product-availability unavailable">
+                            <span></span>
+                            Sold Out
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <h1>{{ product.name }}</h1>
+
+                <p class="product-detail-description">
+                    {{ product.description }}
+                </p>
+
+                <div class="product-detail-price">
+                    <span>Price</span>
+                    <strong>${{ "%.2f"|format(product.price) }}</strong>
+                </div>
+
+                <div class="product-detail-stock">
+
+                    <div>
+                        <span>Available Stock</span>
+                        <strong>{{ product.stock_quantity }} units</strong>
+                    </div>
+
+                    <div class="stock-progress-track">
+
+                        <div
+                            class="stock-progress-fill {% if product.stock_quantity == 0 %}stock-empty{% endif %}"
+                            data-stock="{{ product.stock_quantity }}"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+                {% if product.stock_quantity > 0 %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('cart.add_to_cart', product_id=product.id) }}"
+                        class="product-detail-form"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <button type="submit" class="product-add-button">
+                            Add to Cart
+                            <span>→</span>
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <button
+                        type="button"
+                        class="product-add-button product-add-disabled"
+                        disabled
+                    >
+                        Currently Unavailable
+                    </button>
+
+                    <p class="product-out-of-stock-note">
+                        This product is currently out of stock.
+                        Please check again later.
+                    </p>
+
+                {% endif %}
+
+                <a
+                    href="{{ url_for('cart.view_cart') }}"
+                    class="product-view-cart-link"
+                >
+                    View Shopping Cart →
+                </a>
+
+                <div class="product-detail-benefits">
+
+                    <div>
+                        <span>✓</span>
+                        Secure Shopping
+                    </div>
+
+                    <div>
+                        <span>✓</span>
+                        Stock Availability
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <a
+            href="{{ url_for('products.product_list') }}"
+            class="product-back-link"
+        >
+            ← Back to Products
+        </a>
+
+    </div>
+
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const stockBar = document.querySelector(".stock-progress-fill");
+
+        if (stockBar) {
+
+            const stock = Number(stockBar.dataset.stock);
+
+            const percentage = Math.min(
+                Math.max(stock, 0),
+                100
+            );
+
+            stockBar.style.width = percentage + "%";
+
+        }
+
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,135 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | CloudMart{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+
+    <div class="auth-wrapper">
+
+        <div class="auth-decoration">
+
+            <div class="auth-decoration-content">
+
+                <div class="auth-brand-mark">C</div>
+
+                <span class="auth-eyebrow">WELCOME TO CLOUDMART</span>
+
+                <h1>Shopping smarter starts here.</h1>
+
+                <p>
+                    Discover a better shopping experience.
+                    Sign in to manage your account and explore our products.
+                </p>
+
+                <div class="auth-decoration-features">
+
+                    <div>
+                        <span>✓</span>
+                        Easy Shopping Experience
+                    </div>
+
+                    <div>
+                        <span>✓</span>
+                        Manage Your Orders
+                    </div>
+
+                    <div>
+                        <span>✓</span>
+                        Your Account, Your Control
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="auth-decoration-circle circle-one"></div>
+            <div class="auth-decoration-circle circle-two"></div>
+
+        </div>
+
+        <div class="auth-form-section">
+
+            <div class="auth-form-header">
+
+                <span class="auth-form-label">YOUR ACCOUNT</span>
+
+                <h2>Welcome Back</h2>
+
+                <p>
+                    Enter your details below to access your account.
+                </p>
+
+            </div>
+
+            {% include "messages.html" %}
+
+            <form
+                method="POST"
+                action="{{ url_for('auth.login') }}"
+                class="auth-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="auth-field">
+
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+                <div class="auth-field">
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                </div>
+
+                <button type="submit" class="auth-submit-button">
+                    Sign In
+                    <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="auth-form-footer">
+
+                <p>
+                    Don't have an account?
+                    <a href="{{ url_for('auth.register') }}">
+                        Create Account
+                    </a>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

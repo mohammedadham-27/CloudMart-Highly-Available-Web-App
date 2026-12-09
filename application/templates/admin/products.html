@@ -1,0 +1,231 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Products | CloudMart{% endblock %}
+
+{% block content %}
+
+<section class="manage-products-hero">
+    <div class="container manage-products-hero-content">
+
+        <div>
+            <span class="admin-eyebrow">CLOUDMART CONTROL CENTER</span>
+            <h1>Product <span>Management.</span></h1>
+            <p>Manage your catalogue, monitor stock, and control product availability.</p>
+        </div>
+
+        <a href="{{ url_for('admin.add_product') }}" class="add-product-button">
+            <span>+</span>
+            Add New Product
+        </a>
+
+    </div>
+</section>
+
+<section class="container manage-products-section">
+
+    <div class="manage-products-toolbar">
+
+        <div>
+            <span class="admin-eyebrow">STORE CATALOGUE</span>
+            <h2>All Products</h2>
+            <p>Review and manage every product in your store.</p>
+        </div>
+
+        <div class="manage-products-count">
+            <strong>{{ products|length }}</strong>
+            <span>Total Products</span>
+        </div>
+
+    </div>
+
+    {% if products %}
+
+        <div class="manage-products-table-wrapper">
+
+            <table class="manage-products-table">
+
+                <thead>
+                    <tr>
+                        <th>PRODUCT</th>
+                        <th>CATEGORY</th>
+                        <th>PRICE</th>
+                        <th>STOCK</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for product in products %}
+
+                        <tr>
+
+                            <td>
+                                <div class="manage-product-info">
+
+                                    {% if product.image_url %}
+
+                                        <img
+                                            src="{{ product.image_url }}"
+                                            alt="{{ product.name }}"
+                                            class="manage-product-image"
+                                        >
+
+                                    {% else %}
+
+                                        <div class="manage-product-placeholder">
+                                            CM
+                                        </div>
+
+                                    {% endif %}
+
+                                    <div>
+                                        <strong>{{ product.name }}</strong>
+                                        <small>Product #{{ product.id }}</small>
+                                    </div>
+
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="manage-product-category">
+                                    {{ product.category }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong class="manage-product-price">
+                                    ${{ "%.2f"|format(product.price) }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {% if product.stock_quantity > 10 %}
+
+                                    <span class="manage-stock stock-available">
+                                        {{ product.stock_quantity }} Available
+                                    </span>
+
+                                {% elif product.stock_quantity > 0 %}
+
+                                    <span class="manage-stock stock-low">
+                                        {{ product.stock_quantity }} Low Stock
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="manage-stock stock-empty">
+                                        Out of Stock
+                                    </span>
+
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if product.is_active %}
+
+                                    <span class="manage-product-status active-status">
+                                        <span></span>
+                                        ACTIVE
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="manage-product-status inactive-status">
+                                        <span></span>
+                                        INACTIVE
+                                    </span>
+
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                <div class="manage-product-actions">
+
+                                    <a
+                                        href="{{ url_for('admin.edit_product', product_id=product.id) }}"
+                                        class="product-action edit-action"
+                                    >
+                                        Edit
+                                    </a>
+
+                                    <a
+                                        href="{{ url_for('admin.update_inventory', product_id=product.id) }}"
+                                        class="product-action inventory-action"
+                                    >
+                                        Inventory
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.toggle_product_status', product_id=product.id) }}"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        {% if product.is_active %}
+
+                                            <button
+                                                type="submit"
+                                                class="product-action deactivate-action"
+                                            >
+                                                Deactivate
+                                            </button>
+
+                                        {% else %}
+
+                                            <button
+                                                type="submit"
+                                                class="product-action activate-action"
+                                            >
+                                                Activate
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="manage-products-empty">
+
+            <span>▦</span>
+            <h3>No Products Found</h3>
+            <p>Your product catalogue is currently empty.</p>
+
+            <a href="{{ url_for('admin.add_product') }}" class="add-product-button">
+                + Add Your First Product
+            </a>
+
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('admin.dashboard') }}" class="manage-products-back">
+        ← Back to Admin Dashboard
+    </a>
+
+</section>
+
+{% endblock %}
