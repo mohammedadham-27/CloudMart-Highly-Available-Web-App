@@ -1,0 +1,44 @@
+flowchart TB
+    U["Internet Users<br/>Web Browser / Mobile"]
+    CF["Cloudflare Quick Tunnel<br/>Temporary HTTPS entry point<br/>Origin to ALB: HTTP"]
+    ALB["AWS Application Load Balancer<br/>CloudMart-ALB"]
+    TG["Target Group<br/>HTTP : 80<br/>2 Healthy Targets"]
+
+    U --> CF --> ALB --> TG
+
+    subgraph VPC["AWS VPC · 10.0.0.0/16 · eu-north-1 (Stockholm)"]
+      direction TB
+
+      subgraph AZ1["Availability Zone: eu-north-1a"]
+        direction TB
+        S1["ALB subnet mapping<br/>10.0.1.0/24"]
+        EC2A["EC2 Application Instance<br/>i-0cdcf6ca1a1967eb3<br/>t3.micro<br/>Nginx + Flask"]
+      end
+
+      subgraph AZ2["Availability Zone: eu-north-1b"]
+        direction TB
+        S2["ALB subnet mapping<br/>10.0.2.0/24"]
+        EC2B["EC2 Application Instance<br/>i-0b60000ecee8051f5<br/>t3.micro<br/>Nginx + Flask"]
+      end
+
+      ASG["Auto Scaling Group: CloudMart-ASG<br/>Minimum: 2 · Desired: 2 · Maximum: 3"]
+      DB[("Amazon RDS · MySQL<br/>cloudmart-db<br/>db.t4g.micro<br/>Single-AZ · eu-north-1a")]
+
+      TG --> EC2A
+      TG --> EC2B
+      ASG -. manages .-> EC2A
+      ASG -. manages .-> EC2B
+      EC2A --> DB
+      EC2B --> DB
+    end
+
+    classDef entry fill:#153c68,stroke:#3676a8,color:#e8f0fb,stroke-width:2px
+    classDef load fill:#49321a,stroke:#b87935,color:#fff0d4,stroke-width:2px
+    classDef app fill:#153c68,stroke:#3978a8,color:#e8f0fb,stroke-width:2px
+    classDef scale fill:#3b3018,stroke:#9b782b,color:#ffe3a0,stroke-width:2px
+    classDef database fill:#123e3a,stroke:#3c9b7e,color:#d8fff1,stroke-width:2px
+    class U,CF entry
+    class ALB,TG load
+    class EC2A,EC2B app
+    class ASG scale
+    class DB database
