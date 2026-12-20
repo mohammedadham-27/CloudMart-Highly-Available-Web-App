@@ -184,12 +184,65 @@ Potential improvements include:
 
 - Configure Amazon RDS Multi-AZ.
 - Implement a permanent HTTPS configuration with a custom domain.
-- Introduce a CI/CD pipeline.
 - Expand automated application testing.
 - Improve centralized monitoring and alerting.
 - Add further security and infrastructure hardening.
 
-## 11. Project Structure
+## 11. Automated CI/CD Pipeline and Docker Deployment
+
+CloudMart also includes an automated CI/CD workflow using GitHub Actions and Docker.
+
+This deployment runs on a **separate AWS EC2 environment** from the original multi-AZ infrastructure described above. It uses an independent SQLite database and does not modify or connect to the original Amazon RDS database.
+
+### CI/CD Workflow
+
+The pipeline automates the application testing, Docker image publishing, and deployment process.
+
+| Stage | Technology | Purpose |
+|---|---|---|
+| Source Control | GitHub | Stores application source code |
+| Continuous Integration | GitHub Actions | Runs automated tests |
+| Testing | Pytest | Executes the application test suite |
+| Containerization | Docker | Builds the application image |
+| Image Registry | GitHub Container Registry (GHCR) | Stores Docker images |
+| Deployment Automation | Self-hosted GitHub Actions Runner | Executes deployment on EC2 |
+| Cloud Hosting | Amazon EC2 | Hosts the Docker container |
+| Web Server | Nginx | Reverse proxy |
+| HTTPS | Let's Encrypt / Certbot | Provides HTTPS access |
+| Database | SQLite | Stores data independently in a persistent volume |
+
+### Automated Deployment Process
+
+1. A code update is pushed to the GitHub main branch.
+2. GitHub Actions installs dependencies and runs automated tests.
+3. Docker builds the application image.
+4. The image is published to GitHub Container Registry.
+5. The self-hosted runner on EC2 receives the deployment job.
+6. The EC2 server pulls the latest Docker image.
+7. The previous container is replaced with the updated container.
+8. A health check verifies that the application is responding.
+9. If deployment fails, the workflow attempts to restore the previous image.
+
+### Deployment Access
+
+The separate Docker deployment is accessible through HTTPS:
+
+https://cloudmart-cicd.duckdns.org
+
+### Deployment Features
+
+- Automated testing and deployment.
+- Docker-based application packaging.
+- GitHub Container Registry integration.
+- Self-hosted deployment runner.
+- Persistent SQLite database storage.
+- HTTPS configuration with Let's Encrypt.
+- Deployment health checks.
+- Automatic rollback attempt on deployment failure.
+
+This demonstrates an automated application delivery workflow using GitHub Actions, Docker, and AWS EC2.
+
+## 12. Project Structure
 
 ```text
 CloudMart-Highly-Available-Web-App/
@@ -209,7 +262,7 @@ CloudMart-Highly-Available-Web-App/
 └── README.md
 ```
 
-## 12. Repository
+## 13. Repository
 
 **GitHub Repository:**
 
