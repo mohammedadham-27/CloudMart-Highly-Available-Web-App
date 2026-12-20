@@ -1,3 +1,4 @@
+
 name: CloudMart CI/CD Pipeline
 
 on:
@@ -53,3 +54,75 @@ jobs:
           tags: |
             ghcr.io/mohammedadham-27/cloudmart:latest
             ghcr.io/mohammedadham-27/cloudmart:${{ github.sha }}
+
+  deploy:
+    name: Deploy to AWS EC2
+    needs: test-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+
+    steps:
+      - name: Deploy CloudMart
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          IMAGE="ghcr.io/mohammedadham-27/cloudmart:latest"
+          CONTAINER="cloudmart-cicd"
+          ENV_FILE="/home/ec2-user/cloudmart-config/app.env"
+          DATA_DIR="/home/ec2-user/cloudmart-data"
+
+          test -f "$ENV_FILE"
+          test -d "$DATA_DIR"
+
+          echo "Pulling latest Docker image..."
+          docker pull "$IMAGE"
+
+          OLD_IMAGE=$(docker inspect --format='{{.Image}}' "$CONTAINER")
+
+          echo "Stopping previous container..."
+          docker rm -f "$CONTAINER"
+
+          echo "Starting new container..."
+          docker run -d \
+            --name "$CONTAINER" \
+            --restart unless-stopped \
+            -p 127.0.0.1:5000:5000 \
+            --env-file "$ENV_FILE" \
+            -e FLASK_ENV=production \
+            -e DATABASE_URL=sqlite:////app/instance/cloudmart.db \
+            -v "$DATA_DIR:/app/instance" \
+            "$IMAGE"
+
+          echo "Checking application health..."
+          HEALTHY=false
+
+          for attempt in {1..12}; do
+            if curl -fsS http://127.0.0.1:5000/ >/dev/null; then
+              HEALTHY=true
+              break
+            fi
+            sleep 5
+          done
+
+          if [ "$HEALTHY" != "true" ]; then
+            echo "Deployment failed. Rolling back..."
+
+            docker rm -f "$CONTAINER" || true
+
+            docker run -d \
+              --name "$CONTAINER" \
+              --restart unless-stopped \
+              -p 127.0.0.1:5000:5000 \
+              --env-file "$ENV_FILE" \
+              -e FLASK_ENV=production \
+              -e DATABASE_URL=sqlite:////app/instance/cloudmart.db \
+              -v "$DATA_DIR:/app/instance" \
+              "$OLD_IMAGE"
+
+            echo "Rollback completed."
+            exit 1
+          fi
+
+          echo "CloudMart deployed successfully!"
+          docker ps --filter "name=$CONTAINER"
