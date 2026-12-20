@@ -242,6 +242,24 @@ https://cloudmart-cicd.duckdns.org
 
 This demonstrates an automated application delivery workflow using GitHub Actions, Docker, and AWS EC2.
 
+### CI/CD Deployment Screenshots
+
+**GitHub Actions – Successful Pipeline**
+
+![GitHub Actions Success](screenshots/06-github-actions-success.png)
+
+**GitHub Container Registry – Published Docker Image**
+
+![GHCR Package](screenshots/07-ghcr-package.png)
+
+**CloudMart – Secure HTTPS Admin Dashboard**
+
+![HTTPS Admin Dashboard](screenshots/08-https-admin-dashboard.png)
+
+**Automated Deployment – Successful Execution**
+
+![Automated Deployment Success](screenshots/09-automated-deployment-success.png)
+
 ## 12. Project Structure
 
 ```text
