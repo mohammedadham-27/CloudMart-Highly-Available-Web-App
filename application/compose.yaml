@@ -1,0 +1,15 @@
+services:
+  cloudmart:
+    build: .
+    container_name: cloudmart-compose
+    ports:
+      - "127.0.0.1:5002:5000"
+    environment:
+      FLASK_ENV: development
+      DATABASE_URL: sqlite:////app/instance/cloudmart.db
+    volumes:
+      - cloudmart_data:/app/instance
+    restart: unless-stopped
+
+volumes:
+  cloudmart_data:
